@@ -1,0 +1,4 @@
+# Sample 1 — from spec: add Minerva to Flora, then query relationships
+ADD_CHILD Flora Minerva Female
+GET_RELATIONSHIP Remus Maternal-Aunt
+GET_RELATIONSHIP Minerva Siblings

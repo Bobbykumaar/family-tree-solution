@@ -1,0 +1,11 @@
+# Sample 3 — broader relationship queries
+GET_RELATIONSHIP Arthur Son
+GET_RELATIONSHIP Arthur Daughter
+GET_RELATIONSHIP Ronald Siblings
+GET_RELATIONSHIP Victoire Paternal-Uncle
+GET_RELATIONSHIP Victoire Paternal-Aunt
+GET_RELATIONSHIP Remus Maternal-Uncle
+GET_RELATIONSHIP Remus Maternal-Aunt
+GET_RELATIONSHIP Ronald Sister-In-Law
+GET_RELATIONSHIP Audrey Brother-In-Law
+GET_RELATIONSHIP Charlie Son

@@ -1,0 +1,6 @@
+# Sample 2 — error cases from spec
+ADD_CHILD Luna Lola Female
+GET_RELATIONSHIP Luna Maternal-Aunt
+ADD_CHILD Ted Bella Female
+GET_RELATIONSHIP Remus Siblings
+GET_RELATIONSHIP Lily Sister-In-Law
