@@ -1,53 +1,61 @@
 # Glynac Family Tree — Python Solution
 
-A clean, production-grade implementation of the King Arthur Family Tree coding challenge, written in Python using SOLID principles, OOP design patterns, and full test coverage.
+This is my Python solution for the Family Tree coding challenge.
+I tried to keep the implementation modular and easy to extend instead of writing everything in one file with large conditional blocks.
+
+The project focuses on:
+
+* clean separation of logic,
+* maintainable relationship handling,
+* and testable components.
 
 ---
 
 ## Project Structure
 
-```
+```text
 family_tree/
-├── main.py                        # Entry point — wires everything together
+├── main.py
 ├── README.md
 ├── input_files/
-│   ├── sample1.txt                # Spec sample: add Minerva, query relationships
-│   ├── sample2.txt                # Error cases: person not found, male mother
-│   └── sample3.txt                # Full relationship query suite
 ├── src/
 │   ├── models/
-│   │   ├── person.py              # Person dataclass + Gender enum (core domain)
-│   │   ├── family_tree.py         # In-memory repository (find, add_child, marry)
-│   │   └── exceptions.py          # Domain exception hierarchy
 │   ├── services/
-│   │   └── relationship_service.py  # Strategy-pattern relationship resolver
 │   ├── handlers/
-│   │   ├── commands.py            # Typed command value objects (AddChild, GetRelationship)
-│   │   ├── command_parser.py      # Parses raw text lines → Command objects
-│   │   └── command_handler.py     # Dispatches commands, formats output strings
 │   └── bootstrap/
-│       └── seed.py                # Builds the initial King Arthur family tree
 └── tests/
-    ├── test_person.py             # Unit tests: Person model, Gender enum
-    ├── test_family_tree.py        # Unit tests: FamilyTree repository
-    ├── test_relationship_service.py  # Integration tests: all relationships + spec samples
-    ├── test_command_parser.py     # Unit tests: parsing, error cases, file reading
-    └── test_command_handler.py    # Integration tests: end-to-end command execution
 ```
+
+### Folder Overview
+
+* `models/` → Core entities like `Person` and the in-memory family tree structure.
+* `services/` → Relationship resolution logic.
+* `handlers/` → Command parsing and execution.
+* `bootstrap/` → Initial family tree setup.
+* `tests/` → Unit and integration tests.
 
 ---
 
-## Setup & Usage
+## Tech Used
 
-**Requirements:** Python 3.10+ (uses standard library only — no dependencies to install)
+* Python 3
+* Dataclasses
+* Type Hints
+* unittest
 
-### Run with an input file
+No external dependencies were used.
+
+---
+
+## How to Run
+
+### Run program
 
 ```bash
 python3 main.py input_files/sample1.txt
 ```
 
-### Run all tests
+### Run tests
 
 ```bash
 python3 -m unittest discover tests/ -v
@@ -55,90 +63,86 @@ python3 -m unittest discover tests/ -v
 
 ---
 
-## Input Format
+## Supported Commands
 
+### Add Child
+
+```text
+ADD_CHILD <Mother_Name> <Child_Name> <Gender>
 ```
-ADD_CHILD  <Mother's-Name>  <Child's-Name>  <Gender>
-GET_RELATIONSHIP  <Name>  <Relationship>
+
+### Get Relationship
+
+```text
+GET_RELATIONSHIP <Name> <Relationship>
 ```
-
-Blank lines and lines starting with `#` are treated as comments and ignored.
-
-### Output
-
-| Command | Result |
-|---|---|
-| ADD_CHILD (success) | `CHILD_ADDED` |
-| ADD_CHILD (mother not found) | `PERSON_NOT_FOUND` |
-| ADD_CHILD (mother is male) | `CHILD_ADDITION_FAILED` |
-| GET_RELATIONSHIP (found) | `Name1 Name2 ... NameN` (insertion order) |
-| GET_RELATIONSHIP (empty) | `NONE` |
-| GET_RELATIONSHIP (not found) | `PERSON_NOT_FOUND` |
 
 ---
 
-## Supported Relationships
+## Relationships Supported
 
-| Relationship | Definition |
-|---|---|
-| `Son` | Male children |
-| `Daughter` | Female children |
-| `Siblings` | All siblings (same mother), excluding self |
-| `Paternal-Uncle` | Father's brothers |
-| `Maternal-Uncle` | Mother's brothers |
-| `Paternal-Aunt` | Father's sisters |
-| `Maternal-Aunt` | Mother's sisters |
-| `Sister-In-Law` | Spouse's sisters + wives of siblings |
-| `Brother-In-Law` | Spouse's brothers + husbands of siblings |
-| `Grand-Son` | Male grandchildren |
-| `Grand-Daughter` | Female grandchildren |
+* Son
+* Daughter
+* Siblings
+* Maternal-Uncle
+* Maternal-Aunt
+* Paternal-Uncle
+* Paternal-Aunt
+* Sister-In-Law
+* Brother-In-Law
+* Grand-Son
+* Grand-Daughter
 
 ---
 
-## Design Decisions
+## Design Approach
 
-### Strategy Pattern for Relationships (`relationship_service.py`)
-Each relationship is a plain function `(Person) -> List[Person]`. A registry dict maps string names to those functions. **Adding a new relationship = one function + one line in the registry.** Zero if/elif chains anywhere.
+One thing I wanted to avoid was having large `if/elif` chains for relationships.
 
-### Repository Pattern (`family_tree.py`)
-All person lookup and mutation is centralised. No code outside this class creates or mutates `Person` objects directly. Swap to a DB later by only changing this file.
+So each relationship is handled through a separate function and mapped using a registry dictionary inside the relationship service. This makes the logic easier to extend later.
 
-### Command Pattern (`commands.py`, `command_handler.py`)
-Raw input lines are parsed into immutable, typed command objects (`AddChildCommand`, `GetRelationshipCommand`). The handler dispatches on type — no string matching in business logic.
+I also separated:
 
-### Domain Exception Hierarchy (`exceptions.py`)
-`PersonNotFoundError`, `ChildAdditionError`, `UnknownRelationshipError` extend a common `FamilyTreeError` base. Callers can catch precisely the error they care about.
+* parsing,
+* command handling,
+* family tree operations,
+* and relationship logic
 
-### Bootstrap Isolation (`seed.py`)
-All hard-coded initial family data lives in one place. Tests import it directly to get a known starting state. Swapping to a JSON or DB seed only touches this file.
+into different modules so responsibilities stay isolated.
+
+The family tree itself works as an in-memory repository where all person creation and relationship linking happens centrally.
 
 ---
 
 ## Assumptions
 
-- Children are added exclusively through their mother (per spec).
-- Names are unique across the entire family tree.
-- Spouses who "marry in" (e.g. Flora, Harry, Malfoy) have no known ancestry — their `mother`/`father` are `None`.
-- Victoire is modelled as a single parent (no spouse shown in the diagram).
-- Remus hangs off Victoire, not Ted (per diagram reading).
-- Results are returned in insertion order (the order people were added to the tree).
+* Children are added only through the mother.
+* Person names are unique.
+* Some spouse characters do not have ancestry information in the tree.
+* Results are returned in insertion order.
 
 ---
 
-## Extending the Solution
+## Testing
 
-To add a new relationship (e.g. `Grand-Uncle`):
+I added unit tests for:
 
-1. Write a pure function in `src/services/relationship_service.py`:
-   ```python
-   def _grand_uncle(person: Person) -> List[Person]:
-       if person.mother is None:
-           return []
-       return _maternal_uncle(person.mother) + _paternal_uncle(person.mother)
-   ```
-2. Register it:
-   ```python
-   RELATIONSHIP_REGISTRY["Grand-Uncle"] = _grand_uncle
-   ```
+* person model,
+* family tree operations,
+* relationship resolution,
+* command parsing,
+* and command execution flows.
 
-That's it. No other file changes needed.
+The goal was to make the core logic easy to validate independently.
+
+---
+
+## Future Improvements
+
+Some things that could be improved further:
+
+* loading initial tree from JSON instead of hardcoded bootstrap,
+* persistence support using a database,
+* REST API layer,
+* better CLI handling,
+* and graph visualization of the family tree.
